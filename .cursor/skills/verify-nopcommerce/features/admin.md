@@ -56,5 +56,5 @@ All handles here were exercised against a sample-data install. After `guest_chec
 - Admin grids load over AJAX after the page loads. Call `run.wait_ajax()` before reading rows, and again after clicking a search button.
 - Admin edit pages hide fields marked `.advanced-setting` until the **Basic / Advanced** switch (`#advanced-settings-mode`, top right of the page) is on. Pages are also split into collapsible `nop-card` sections. Turn on advanced mode, and open the card, before filling a hidden field.
 - Installing or uninstalling a plugin from `/Admin/Plugin/List`, and the header's `#restart-application` button, restart the app process. The restart loop brings it back within seconds; wait for `GET /` to return 200 before going on.
-- The admin email is stored lowercased (`admin@yourstore.com`).
+- The admin email is stored exactly as submitted. `nopverify.sh launch` posts `admin@yourstore.com`, so that is what the default instance stores. The wizard's own default is `admin@yourStore.com`, and a mixed-case address such as `Admin@YourStore.com` is stored with that casing.
 - The Admin area uses the same auth cookie as the storefront. Use a separate `Run` (a fresh browser context) to keep a shopper session and an admin session apart.

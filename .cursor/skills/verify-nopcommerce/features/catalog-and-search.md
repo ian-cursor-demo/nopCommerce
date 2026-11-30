@@ -42,4 +42,4 @@ Proof of success:
 - Category sorting and paging reload the product list over AJAX and rewrite the query string. Call `run.wait_ajax()` before reading tiles.
 - Product URLs are slugs from `"UrlRecord"`, e.g. `/fahrenheit-451-by-ray-bradbury`. Look them up with `nopverify.sh psql` rather than guessing.
 - Sort option labels are localized text. When the language changes, select by value (`10` is price low to high) instead.
-- Search uses the built-in provider unless the `Search.Lucene` plugin is configured. Results ignore products that aren't published or aren't visible individually.
+- Keyword search uses the built-in provider. Installing or configuring the bundled Search.Lucene plugin does not switch the storefront off that provider. Results ignore products that aren't published or aren't visible individually.
