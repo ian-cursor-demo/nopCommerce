@@ -181,6 +181,7 @@ NOPVERIFY_NAME=pr42 NOPVERIFY_PORT=8092 $V/nopverify.sh cleanup
 | `scripts/nopverify.sh` | `nopverify.sh {launch [--fresh\|--no-install\|--skip-build], doctor, url, harness, drive <journey.mjs>, psql [args], logs [N], stop, cleanup, help}`, configured by `NOPVERIFY_NAME`, `NOPVERIFY_PORT`, `NOPVERIFY_EVIDENCE` |
 | `scripts/nopdrive.mjs` | Imported by journeys: `const { journey } = await import(process.env.NOPDRIVE)`, or `import { journey } from '../nopdrive.mjs'` from `scripts/journeys/` |
 | `scripts/journeys/search.mjs` | `nopverify.sh drive $V/journeys/search.mjs [query]` |
+| `scripts/journeys/cart.mjs` | `nopverify.sh drive $V/journeys/cart.mjs` (add Asus Laptop, view, update quantity, terms, continue, remove) |
 
 `nopverify.sh psql -c '<sql>'` opens psql on the instance database. PostgreSQL identifiers are quoted PascalCase, for example `"Product"."Name"`, `"Order"."CustomOrderNumber"`, `"Customer"."Email"`.
 

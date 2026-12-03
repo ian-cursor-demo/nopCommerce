@@ -42,7 +42,7 @@ Each feature file has an H1 and a paragraph describing the user-visible behavior
 | --- | --- | --- | --- |
 | Product search | [search.md](./search.md) | `scripts/journeys/search.mjs` | Proven end to end |
 | Product page | [product-page.md](./product-page.md) | none yet | Recipe from the repo's views and sample data; not yet executed |
-| Shopping cart | [cart.md](./cart.md) | none yet | Recipe from the repo's views and sample data; not yet executed |
+| Shopping cart | [cart.md](./cart.md) | `scripts/journeys/cart.mjs` | Proven end to end |
 | Checkout | [checkout.md](./checkout.md) | none yet | Recipe from the repo's views and sample data; not yet executed |
 
 When you drive a recipe that hasn't been executed, turn it into a journey under `scripts/journeys/`, fix any handle that turns out wrong, and update the status here.
