@@ -6,6 +6,7 @@ set -uo pipefail
 
 NAME="${NOPVERIFY_NAME:-default}"
 PORT="${NOPVERIFY_PORT:-8090}"
+TFM="${NOPVERIFY_TFM:-net11.0}"
 [[ "$NAME" =~ ^[a-z0-9_]+$ ]] || { echo "NOPVERIFY_NAME must match [a-z0-9_]+" >&2; exit 2; }
 [[ "$PORT" == 8080 ]] && { echo "Port 8080 belongs to the environment's shared instance; pick another NOPVERIFY_PORT." >&2; exit 2; }
 
@@ -116,7 +117,7 @@ export PATH="/usr/local/share/dotnet:\$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNE
 export ASPNETCORE_ENVIRONMENT="${NOPVERIFY_ASPNETCORE_ENVIRONMENT:-Development}"
 cd "$WEB"
 while [ ! -f "$ROOT/stop" ]; do
-  dotnet bin/Release/net10.0/Nop.Web.dll --urls "$URL" >> "$LOGS/app.log" 2>&1 &
+  dotnet bin/Release/$TFM/Nop.Web.dll --urls "$URL" >> "$LOGS/app.log" 2>&1 &
   echo \$! > "$PIDFILE"
   wait \$!
   echo "[run.sh \$(date -u +%H:%M:%S)] dotnet exited with \$?" >> "$LOGS/app.log"
@@ -212,7 +213,7 @@ cmd_launch() {
     sync_source
     build
   fi
-  [[ -f "$WEB/bin/Release/net10.0/Nop.Web.dll" ]] || die "no build at $WEB/bin/Release; run launch without --skip-build"
+  [[ -f "$WEB/bin/Release/$TFM/Nop.Web.dll" ]] || die "no build at $WEB/bin/Release; run launch without --skip-build"
   if installed && ! db_exists; then
     log "install state points at $DB, which no longer exists; resetting install state"
     rm -f "$APPSETTINGS" "$WEB/App_Data/plugins.json"

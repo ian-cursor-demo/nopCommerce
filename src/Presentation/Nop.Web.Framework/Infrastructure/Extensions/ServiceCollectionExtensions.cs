@@ -304,7 +304,10 @@ public static class ServiceCollectionExtensions
         //add basic MVC feature
         var mvcBuilder = services.AddControllersWithViews();
 
+        //plugin views are loose .cshtml files, so runtime compilation is still required
+#pragma warning disable ASPDEPR003
         mvcBuilder.AddRazorRuntimeCompilation();
+#pragma warning restore ASPDEPR003
 
         var appSettings = Singleton<AppSettings>.Instance;
         if (appSettings.Get<CommonConfig>().UseSessionStateTempDataProvider)
