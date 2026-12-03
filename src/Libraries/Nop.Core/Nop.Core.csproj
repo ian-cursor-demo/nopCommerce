@@ -17,6 +17,7 @@
     <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
     <PackageReference Include="AutoMapper" Version="14.0.0" />
     <!--Do not remove this reference. Azure.Identity library need for properly work some of the IThumbService implementation-->
+    <PackageReference Include="Azure.Core" Version="1.60.0" />
     <PackageReference Include="Azure.Identity" Version="1.16.0" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Version="9.0.9" />
