@@ -8,7 +8,7 @@ Shoppers type a term in the header search box or on the search page and get the 
 - `search-autocomplete` shows product suggestions under the header box while typing.
 - `search-match` lists matching products in the results grid, 6 per page by default.
 - `search-open-result` opens a result's product page.
-- `search-empty` shows "No products were found that matched your criteria." for a term with no matches.
+- `search-empty` shows "No products were found that matched your criteria." for a term with no matches, with the hint "Try fewer or different words." (`.no-result-hint`, locale string `Search.NoResultHint`) under it. Category and manufacturer empty states show the message without the hint.
 - `search-too-short` shows "Search term minimum length is 3 characters" for shorter terms.
 - `search-advanced` adds category, manufacturer, price and description filters on the search page (checkbox `#advs`). Not scripted yet.
 
@@ -32,6 +32,7 @@ Steps:
 - **Open a result.** `run.click('.search-results .product-title a:text-is("Asus Laptop")')`. `.product-essential .product-name h1` reads "Asus Laptop", and the path equals the product's active `"UrlRecord"."Slug"`, here `/asus-laptop`.
 - **Empty state.** On `/search`, `run.fill('#q', 'volcano')` and `run.click('.search-button')`. `.search-results .no-result` shows "No products were found that matched your criteria." and there are no `.item-box` elements.
 - **Too short.** `run.fill('#q', 'ab')` and `run.click('.search-button')`. `.search-results .warning` reads "Search term minimum length is 3 characters". The minimum is the `catalogsettings.productsearchtermminimumlength` setting.
+- **Empty-state hint.** `nopverify.sh drive $V/journeys/search-no-result-hint.mjs [before|after]` searches "volcano" from the header box and checks `.no-result-hint` under `.no-result`, the `LocaleStringResource` row, a re-search from the page form, and that `/notebooks?ms=<manufacturer with no notebooks>` shows the empty state without the hint. Use `before` on a build without the change.
 - **Proof.** `nopverify.sh drive $V/journeys/search.mjs [term]` does all of the above. It saves screenshots of the home page, the autocomplete, the results, the opened result, the empty state and the warning, and records the DB cross-check in `steps.md`.
 
 ## Gotchas
