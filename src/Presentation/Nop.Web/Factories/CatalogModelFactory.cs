@@ -1806,6 +1806,9 @@ public partial class CatalogModelFactory : ICatalogModelFactory
         var isFiltering = !string.IsNullOrEmpty(searchTerms);
         await PrepareCatalogProductsAsync(model, products, isFiltering);
 
+        if (!string.IsNullOrEmpty(model.NoResultMessage))
+            model.NoResultHint = await _localizationService.GetResourceAsync("Search.NoResultHint");
+
         return model;
     }
 

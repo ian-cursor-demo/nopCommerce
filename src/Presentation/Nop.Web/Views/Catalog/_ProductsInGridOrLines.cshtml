@@ -40,4 +40,10 @@ else if (!string.IsNullOrEmpty(Model.NoResultMessage))
     <div class="no-result">
         @Model.NoResultMessage
     </div>
+    @if (!string.IsNullOrEmpty(Model.NoResultHint))
+    {
+        <div class="no-result-hint">
+            @Model.NoResultHint
+        </div>
+    }
 }
