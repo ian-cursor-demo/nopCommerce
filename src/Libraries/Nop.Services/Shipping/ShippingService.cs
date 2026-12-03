@@ -258,7 +258,7 @@ public partial class ShippingService : IShippingService
         //checkout attributes
         if (request.Customer is null || !includeCheckoutAttributes)
             return totalWeight;
-        var store = await _storeContext.GetCurrentStoreAsync();
+        var store = _storeContext.GetCurrentStoreAsync().Result;
         var checkoutAttributesXml = await _genericAttributeService.GetAttributeAsync<string>(request.Customer, NopCustomerDefaults.CheckoutAttributes, store.Id);
         if (string.IsNullOrEmpty(checkoutAttributesXml))
             return totalWeight;
