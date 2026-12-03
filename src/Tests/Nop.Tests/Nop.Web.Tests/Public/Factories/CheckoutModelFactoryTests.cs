@@ -56,7 +56,9 @@ public class CheckoutModelFactoryTests : ServiceTest
         _customer = await GetService<IWorkContext>().GetCurrentCustomerAsync();
 
         _rewardPointService = GetService<IRewardPointService>();
-        await _rewardPointService.AddRewardPointsHistoryEntryAsync(_customer, 10000, 1);
+        //SQLite compares CreatedOnUtc against CURRENT_TIMESTAMP, which has one-second precision,
+        //so points created "now" are not counted until the next second
+        await _rewardPointService.AddRewardPointsHistoryEntryAsync(_customer, 10000, 1, activatingDate: DateTime.UtcNow.AddMinutes(-1));
 
         _shoppingCartService = GetService<IShoppingCartService>();
         _productService = GetService<IProductService>();

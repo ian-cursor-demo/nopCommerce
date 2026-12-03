@@ -207,7 +207,11 @@ public class ExportManagerTests : ServiceTest
     [Test]
     public async Task CanExportOrdersXlsx()
     {
-        var orders = await _orderService.SearchOrdersAsync();
+        //sample orders can share a CreatedOnUtc millisecond, so the default ordering may put an order without a shipping address first
+        var orders = (await _orderService.SearchOrdersAsync())
+            .Where(o => o.ShippingAddressId.HasValue)
+            .OrderBy(o => o.Id)
+            .ToList();
 
         var excelData = await _exportManager.ExportOrdersToXlsxAsync(orders);
         var workbook = GetWorkbook(excelData);

@@ -146,6 +146,7 @@ public class TaxServiceTests : ServiceTest
     }
 
     [Test]
+    [Ignore("Calls the live EU VIES and HMRC sandbox services, enable manually.")]
     [TestCase("GB553557881", VatNumberStatus.Valid)]
     [TestCase("NO974761076", VatNumberStatus.Unknown)]
     [TestCase("GB430479893", VatNumberStatus.Invalid)]
