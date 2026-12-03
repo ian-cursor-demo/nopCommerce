@@ -23,6 +23,7 @@ await journey('search', async (run, page) => {
   await page.waitForURL(/\/search\?/);
   run.check(new URLSearchParams(new URL(page.url()).search).get('q') === QUERY, `header search navigates to /search?q=${QUERY}`, page.url());
   const shown = (await page.locator('.search-results .product-grid .item-box .product-title a').allInnerTexts()).map((t) => t.trim()).sort();
+  await page.locator('.search-results .product-grid .item-box .product-title').last().scrollIntoViewIfNeeded();
   await run.shot('search-results');
 
   const expected = run.db(`select "Name" from "Product"
