@@ -1,0 +1,18 @@
+# Repository Bugbot settings.
+# Schema: https://cursor.com/docs/bugbot ("Repository config file").
+# Only keys that page lists are set. A missing field falls back to the next setting.
+version: 1
+
+triggers:
+  # everyPush | oncePerPr
+  frequency: everyPush
+
+prSummary:
+  # disabled | description | comment
+  mode: comment
+  riskScore: true
+
+autofix:
+  # disabled | newBranch | existingBranch
+  # disabled lowers the dashboard mode. This file cannot turn autofix on.
+  mode: disabled
