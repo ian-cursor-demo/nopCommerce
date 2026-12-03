@@ -19622,6 +19622,9 @@
   <LocaleResource Name="Search.IncludeSubCategories">
     <Value>Automatically search sub categories</Value>
   </LocaleResource>
+  <LocaleResource Name="Search.NoResultHint">
+    <Value>Try fewer or different words.</Value>
+  </LocaleResource>
   <LocaleResource Name="Search.Manufacturer">
     <Value>Manufacturer</Value>
   </LocaleResource>
