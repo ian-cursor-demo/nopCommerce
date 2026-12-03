@@ -266,7 +266,8 @@ cmd_harness() {
   else
     log "installing Playwright $PLAYWRIGHT_VERSION into $HARNESS"
     mkdir -p "$HARNESS"
-    (cd "$HARNESS" && { [[ -f package.json ]] || npm init -y >/dev/null; } && npm i --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION" > "$HARNESS/npm.log" 2>&1) \
+    [[ -f "$HARNESS/package.json" ]] || echo '{ "name": "nopverify-harness", "private": true }' > "$HARNESS/package.json"
+    (cd "$HARNESS" && npm i --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION" > "$HARNESS/npm.log" 2>&1) \
       || die "npm install failed, see $HARNESS/npm.log"
   fi
   (cd "$HARNESS" && npx playwright install ffmpeg > "$HARNESS/ffmpeg.log" 2>&1) || die "ffmpeg download failed, see $HARNESS/ffmpeg.log"
