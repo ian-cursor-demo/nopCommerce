@@ -1293,7 +1293,7 @@ public partial class ShoppingCartController : BasePublicController
             NewQuantity = itemIdsToRemove.Contains(item.Id) ? 0 : int.TryParse(form[$"itemquantity{item.Id}"], out var quantity) ? quantity : item.Quantity,
             Item = item,
             Product = products.TryGetValue(item.ProductId, out var value) ? value : null
-        }).Where(item => item.NewQuantity != item.Item.Quantity);
+        }).Where(item => item.NewQuantity < item.Item.Quantity);
 
         //order cart items
         //first should be items with a reduced quantity and that require other products; or items with an increased quantity and are required for other products
