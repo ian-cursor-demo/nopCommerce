@@ -8,6 +8,7 @@ using Nop.Data;
 using Nop.Services.Authentication.MultiFactor;
 using Nop.Services.Common;
 using Nop.Services.Security;
+using Nop.Web.Framework.Mvc;
 
 namespace Nop.Web.Framework.Mvc.Filters;
 
@@ -34,6 +35,7 @@ public sealed class ForceMultiFactorAuthenticationAttribute : TypeFilterAttribut
     {
         #region Fields
 
+        protected readonly CustomerStranglerSettings _customerStranglerSettings;
         protected readonly IGenericAttributeService _genericAttributeService;
         protected readonly IMultiFactorAuthenticationPluginManager _multiFactorAuthenticationPluginManager;
         protected readonly IPermissionService _permissionService;
@@ -44,12 +46,14 @@ public sealed class ForceMultiFactorAuthenticationAttribute : TypeFilterAttribut
 
         #region Ctor
 
-        public ForceMultiFactorAuthenticationFilter(IGenericAttributeService genericAttributeService,
+        public ForceMultiFactorAuthenticationFilter(CustomerStranglerSettings customerStranglerSettings,
+            IGenericAttributeService genericAttributeService,
             IMultiFactorAuthenticationPluginManager multiFactorAuthenticationPluginManager,
             IPermissionService permissionService,
             IWorkContext workContext,
             MultiFactorAuthenticationSettings multiFactorAuthenticationSettings)
         {
+            _customerStranglerSettings = customerStranglerSettings;
             _genericAttributeService = genericAttributeService;
             _multiFactorAuthenticationPluginManager = multiFactorAuthenticationPluginManager;
             _permissionService = permissionService;
@@ -87,11 +91,9 @@ public sealed class ForceMultiFactorAuthenticationAttribute : TypeFilterAttribut
             if (string.IsNullOrEmpty(actionName) || string.IsNullOrEmpty(controllerName))
                 return;
 
-            if (controllerName.Equals("Customer", StringComparison.InvariantCultureIgnoreCase) &&
-                actionName.Equals("MultiFactorAuthentication", StringComparison.InvariantCultureIgnoreCase))
-            {
+            //don't validate on the live MFA settings page (legacy or new controller, per slice switch)
+            if (CustomerSliceSwitch.IsLiveMultiFactorSettingsAction(controllerName, actionName, _customerStranglerSettings))
                 return;
-            }
 
             //whether multi-factor authentication is enforced
             if (!_multiFactorAuthenticationSettings.ForceMultifactorAuthentication ||

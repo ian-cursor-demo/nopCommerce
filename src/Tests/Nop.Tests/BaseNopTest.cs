@@ -86,6 +86,7 @@ using Nop.Web.Framework.Security.Captcha;
 using Nop.Web.Framework.Themes;
 using Nop.Web.Framework.UI;
 using Nop.Web.Framework.WebOptimizer;
+using Nop.Web.Helpers;
 using Nop.Web.Infrastructure.Installation;
 using SkiaSharp;
 using static Nop.Tests.Nop.Web.Tests.Admin.Factories.CommonModelFactoryTests;
@@ -558,6 +559,7 @@ public partial class BaseNopTest
         services.AddTransient<Web.Factories.ISitemapModelFactory, Web.Factories.SitemapModelFactory>();
         services.AddTransient<Web.Factories.ITopicModelFactory, Web.Factories.TopicModelFactory>();
         services.AddTransient<Web.Factories.IVendorModelFactory, Web.Factories.VendorModelFactory>();
+        services.AddTransient<ICustomerFormHelper, CustomerFormHelper>();
 
         _serviceProvider = services.BuildServiceProvider();
 

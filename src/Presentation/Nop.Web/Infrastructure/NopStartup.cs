@@ -2,6 +2,7 @@
 using Nop.Web.Areas.Admin.Factories;
 using Nop.Web.Areas.Admin.Helpers;
 using Nop.Web.Framework.Factories;
+using Nop.Web.Helpers;
 using Nop.Web.Infrastructure.Installation;
 
 namespace Nop.Web.Infrastructure;
@@ -110,6 +111,7 @@ public partial class NopStartup : INopStartup
 
         //helpers classes
         services.AddScoped<ISummernoteHelper, SummernoteHelper>();
+        services.AddScoped<ICustomerFormHelper, CustomerFormHelper>();
     }
 
     /// <summary>

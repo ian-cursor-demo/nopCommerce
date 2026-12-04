@@ -35,15 +35,17 @@ using Nop.Services.Tax;
 using Nop.Web.Factories;
 using Nop.Web.Framework;
 using Nop.Web.Framework.Controllers;
+using Nop.Web.Framework.Mvc;
 using Nop.Web.Framework.Mvc.Filters;
 using Nop.Web.Framework.Validators;
+using Nop.Web.Helpers;
 using Nop.Web.Models.Customer;
 using ILogger = Nop.Services.Logging.ILogger;
 
 namespace Nop.Web.Controllers;
 
 [AutoValidateAntiforgeryToken]
-public partial class CustomerController : BasePublicController
+public partial class CustomerController : CustomerAccountControllerBase
 {
     #region Fields
 
@@ -57,14 +59,13 @@ public partial class CustomerController : BasePublicController
     protected readonly IAddressService _addressService;
     protected readonly IAttributeParser<AddressAttribute, AddressAttributeValue> _addressAttributeParser;
     protected readonly IAttributeParser<CustomerAttribute, CustomerAttributeValue> _customerAttributeParser;
-    protected readonly IAttributeService<CustomerAttribute, CustomerAttributeValue> _customerAttributeService;
     protected readonly IAuthenticationService _authenticationService;
     protected readonly ICountryService _countryService;
     protected readonly ICurrencyService _currencyService;
     protected readonly ICustomerActivityService _customerActivityService;
+    protected readonly ICustomerFormHelper _customerFormHelper;
     protected readonly ICustomerModelFactory _customerModelFactory;
     protected readonly ICustomerRegistrationService _customerRegistrationService;
-    protected readonly ICustomerService _customerService;
     protected readonly IDownloadService _downloadService;
     protected readonly IEventPublisher _eventPublisher;
     protected readonly IExportManager _exportManager;
@@ -85,14 +86,12 @@ public partial class CustomerController : BasePublicController
     protected readonly IStateProvinceService _stateProvinceService;
     protected readonly IStoreContext _storeContext;
     protected readonly ITaxService _taxService;
-    protected readonly IWorkContext _workContext;
     protected readonly IWorkflowMessageService _workflowMessageService;
     protected readonly LocalizationSettings _localizationSettings;
     protected readonly MediaSettings _mediaSettings;
     protected readonly MultiFactorAuthenticationSettings _multiFactorAuthenticationSettings;
     protected readonly StoreInformationSettings _storeInformationSettings;
     protected readonly TaxSettings _taxSettings;
-    private static readonly char[] _separator = [','];
 
     #endregion
 
@@ -108,11 +107,11 @@ public partial class CustomerController : BasePublicController
         IAddressService addressService,
         IAttributeParser<AddressAttribute, AddressAttributeValue> addressAttributeParser,
         IAttributeParser<CustomerAttribute, CustomerAttributeValue> customerAttributeParser,
-        IAttributeService<CustomerAttribute, CustomerAttributeValue> customerAttributeService,
         IAuthenticationService authenticationService,
         ICountryService countryService,
         ICurrencyService currencyService,
         ICustomerActivityService customerActivityService,
+        ICustomerFormHelper customerFormHelper,
         ICustomerModelFactory customerModelFactory,
         ICustomerRegistrationService customerRegistrationService,
         ICustomerService customerService,
@@ -142,7 +141,7 @@ public partial class CustomerController : BasePublicController
         MediaSettings mediaSettings,
         MultiFactorAuthenticationSettings multiFactorAuthenticationSettings,
         StoreInformationSettings storeInformationSettings,
-        TaxSettings taxSettings)
+        TaxSettings taxSettings) : base(customerService, workContext)
     {
         _addressSettings = addressSettings;
         _captchaSettings = captchaSettings;
@@ -154,14 +153,13 @@ public partial class CustomerController : BasePublicController
         _addressService = addressService;
         _addressAttributeParser = addressAttributeParser;
         _customerAttributeParser = customerAttributeParser;
-        _customerAttributeService = customerAttributeService;
         _authenticationService = authenticationService;
         _countryService = countryService;
         _currencyService = currencyService;
         _customerActivityService = customerActivityService;
+        _customerFormHelper = customerFormHelper;
         _customerModelFactory = customerModelFactory;
         _customerRegistrationService = customerRegistrationService;
-        _customerService = customerService;
         _downloadService = downloadService;
         _eventPublisher = eventPublisher;
         _exportManager = exportManager;
@@ -182,7 +180,6 @@ public partial class CustomerController : BasePublicController
         _stateProvinceService = stateProvinceService;
         _storeContext = storeContext;
         _taxService = taxService;
-        _workContext = workContext;
         _workflowMessageService = workflowMessageService;
         _localizationSettings = localizationSettings;
         _mediaSettings = mediaSettings;
@@ -194,17 +191,6 @@ public partial class CustomerController : BasePublicController
     #endregion
 
     #region Utilities
-
-    protected virtual void ValidateRequiredConsents(List<GdprConsent> consents, IFormCollection form)
-    {
-        foreach (var consent in consents)
-        {
-            var controlId = $"consent{consent.Id}";
-            var cbConsent = form[controlId];
-            if (StringValues.IsNullOrEmpty(cbConsent) || !cbConsent.ToString().Equals("on"))
-                ModelState.AddModelError("", consent.RequiredMessage);
-        }
-    }
 
     protected virtual async Task<string> ParseSelectedProviderAsync(IFormCollection form)
     {
@@ -226,88 +212,6 @@ public partial class CustomerController : BasePublicController
             .Any(p => p.PluginDescriptor.SystemName.Equals(selectedProvider, StringComparison.InvariantCultureIgnoreCase));
 
         return isValidProvider ? selectedProvider : string.Empty;
-    }
-
-    protected virtual async Task<string> ParseCustomCustomerAttributesAsync(IFormCollection form)
-    {
-        ArgumentNullException.ThrowIfNull(form);
-
-        var attributesXml = "";
-        var attributes = await _customerAttributeService.GetAllAttributesAsync();
-        foreach (var attribute in attributes)
-        {
-            var controlId = $"{NopCustomerServicesDefaults.CustomerAttributePrefix}{attribute.Id}";
-            switch (attribute.AttributeControlType)
-            {
-                case AttributeControlType.DropdownList:
-                case AttributeControlType.RadioList:
-                {
-                    var ctrlAttributes = form[controlId];
-                    if (!StringValues.IsNullOrEmpty(ctrlAttributes))
-                    {
-                        var selectedAttributeId = int.Parse(ctrlAttributes);
-                        if (selectedAttributeId > 0)
-                        {
-                            attributesXml = _customerAttributeParser.AddAttribute(attributesXml,
-                                attribute, selectedAttributeId.ToString());
-                        }
-                    }
-                }
-                    break;
-                case AttributeControlType.Checkboxes:
-                {
-                    var cblAttributes = form[controlId];
-                    if (!StringValues.IsNullOrEmpty(cblAttributes))
-                    {
-                        foreach (var item in cblAttributes.ToString().Split(_separator, StringSplitOptions.RemoveEmptyEntries))
-                        {
-                            var selectedAttributeId = int.Parse(item);
-                            if (selectedAttributeId > 0)
-                            {
-                                attributesXml = _customerAttributeParser.AddAttribute(attributesXml,
-                                    attribute, selectedAttributeId.ToString());
-                            }
-                        }
-                    }
-                }
-                    break;
-                case AttributeControlType.ReadonlyCheckboxes:
-                {
-                    //load read-only (already server-side selected) values
-                    var attributeValues = await _customerAttributeService.GetAttributeValuesAsync(attribute.Id);
-                    foreach (var selectedAttributeId in attributeValues
-                                 .Where(v => v.IsPreSelected)
-                                 .Select(v => v.Id)
-                                 .ToList())
-                    {
-                        attributesXml = _customerAttributeParser.AddAttribute(attributesXml,
-                            attribute, selectedAttributeId.ToString());
-                    }
-                }
-                    break;
-                case AttributeControlType.TextBox:
-                case AttributeControlType.MultilineTextbox:
-                {
-                    var ctrlAttributes = form[controlId];
-                    if (!StringValues.IsNullOrEmpty(ctrlAttributes))
-                    {
-                        var enteredText = ctrlAttributes.ToString().Trim();
-                        attributesXml = _customerAttributeParser.AddAttribute(attributesXml,
-                            attribute, enteredText);
-                    }
-                }
-                    break;
-                case AttributeControlType.Datepicker:
-                case AttributeControlType.ColorSquares:
-                case AttributeControlType.ImageSquares:
-                case AttributeControlType.FileUpload:
-                //not supported customer attributes
-                default:
-                    break;
-            }
-        }
-
-        return attributesXml;
     }
 
     protected virtual async Task LogGdprAsync(Customer customer, CustomerInfoModel oldCustomerInfoModel,
@@ -796,7 +700,7 @@ public partial class CustomerController : BasePublicController
         customer.RegisteredInStoreId = store.Id;
 
         //custom customer attributes
-        var customerAttributesXml = await ParseCustomCustomerAttributesAsync(form);
+        var customerAttributesXml = await _customerFormHelper.ParseCustomCustomerAttributesAsync(form);
         var customerAttributeWarnings = await _customerAttributeParser.GetAttributeWarningsAsync(customerAttributesXml);
         foreach (var error in customerAttributeWarnings)
             ModelState.AddModelError("", error);
@@ -811,7 +715,7 @@ public partial class CustomerController : BasePublicController
             var consents = (await _gdprService
                 .GetAllConsentsAsync()).Where(consent => consent.DisplayDuringRegistration && consent.IsRequired).ToList();
 
-            ValidateRequiredConsents(consents, form);
+            _customerFormHelper.ValidateRequiredConsents(ModelState, consents, form);
         }
 
         if (ModelState.IsValid)
@@ -1170,8 +1074,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> Info()
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         var model = new CustomerInfoModel();
         model = await _customerModelFactory.PrepareCustomerInfoModelAsync(model, customer, false);
@@ -1186,8 +1090,8 @@ public partial class CustomerController : BasePublicController
         var store = await _storeContext.GetCurrentStoreAsync();
         var language = await _workContext.GetWorkingLanguageAsync();
 
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         var oldCustomerModel = new CustomerInfoModel();
 
@@ -1196,7 +1100,7 @@ public partial class CustomerController : BasePublicController
             oldCustomerModel = await _customerModelFactory.PrepareCustomerInfoModelAsync(oldCustomerModel, customer, false);
 
         //custom customer attributes
-        var customerAttributesXml = await ParseCustomCustomerAttributesAsync(form);
+        var customerAttributesXml = await _customerFormHelper.ParseCustomCustomerAttributesAsync(form);
         var customerAttributeWarnings = await _customerAttributeParser.GetAttributeWarningsAsync(customerAttributesXml);
         foreach (var error in customerAttributeWarnings)
             ModelState.AddModelError("", error);
@@ -1207,7 +1111,7 @@ public partial class CustomerController : BasePublicController
             var consents = (await _gdprService
                 .GetAllConsentsAsync()).Where(consent => consent.DisplayOnCustomerInfoPage && consent.IsRequired).ToList();
 
-            ValidateRequiredConsents(consents, form);
+            _customerFormHelper.ValidateRequiredConsents(ModelState, consents, form);
         }
 
         try
@@ -1378,8 +1282,8 @@ public partial class CustomerController : BasePublicController
     [HttpPost]
     public virtual async Task<IActionResult> RemoveExternalAssociation(int id)
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         //ensure it's our record
         var ear = await _externalAuthenticationService.GetExternalAuthenticationRecordByIdAsync(id);
@@ -1454,10 +1358,11 @@ public partial class CustomerController : BasePublicController
 
     #region My account / Addresses
 
+    [CustomerSliceConstraint(CustomerSlice.Addresses, useNewController: false)]
     public virtual async Task<IActionResult> Addresses()
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         var model = await _customerModelFactory.PrepareCustomerAddressListModelAsync();
 
@@ -1465,11 +1370,12 @@ public partial class CustomerController : BasePublicController
     }
 
     [HttpPost]
+    [CustomerSliceConstraint(CustomerSlice.Addresses, useNewController: false)]
     public virtual async Task<IActionResult> AddressDelete(int addressId)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         //find address (ensure that it belongs to the current customer)
         var address = await _customerService.GetCustomerAddressAsync(customer.Id, addressId);
@@ -1488,10 +1394,11 @@ public partial class CustomerController : BasePublicController
         });
     }
 
+    [CustomerSliceConstraint(CustomerSlice.Addresses, useNewController: false)]
     public virtual async Task<IActionResult> AddressAdd()
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         var model = new CustomerAddressEditModel();
         await _addressModelFactory.PrepareAddressModelAsync(model.Address,
@@ -1504,11 +1411,12 @@ public partial class CustomerController : BasePublicController
     }
 
     [HttpPost]
+    [CustomerSliceConstraint(CustomerSlice.Addresses, useNewController: false)]
     public virtual async Task<IActionResult> AddressAdd(CustomerAddressEditModel model, IFormCollection form)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         //custom address attributes
         var customAttributes = await _addressAttributeParser.ParseCustomAttributesAsync(form, NopCommonDefaults.AddressAttributeControlName);
@@ -1548,11 +1456,12 @@ public partial class CustomerController : BasePublicController
         return View(model);
     }
 
+    [CustomerSliceConstraint(CustomerSlice.Addresses, useNewController: false)]
     public virtual async Task<IActionResult> AddressEdit(int addressId)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         //find address (ensure that it belongs to the current customer)
         var address = await _customerService.GetCustomerAddressAsync(customer.Id, addressId);
@@ -1571,11 +1480,12 @@ public partial class CustomerController : BasePublicController
     }
 
     [HttpPost]
+    [CustomerSliceConstraint(CustomerSlice.Addresses, useNewController: false)]
     public virtual async Task<IActionResult> AddressEdit(CustomerAddressEditModel model, IFormCollection form)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         //find address (ensure that it belongs to the current customer)
         var address = await _customerService.GetCustomerAddressAsync(customer.Id, model.Address.Id);
@@ -1617,8 +1527,8 @@ public partial class CustomerController : BasePublicController
 
     public virtual async Task<IActionResult> DownloadableProducts()
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         if (_customerSettings.HideDownloadableProductsTab)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1653,8 +1563,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> ChangePassword()
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         var model = await _customerModelFactory.PrepareChangePasswordModelAsync(customer);
 
@@ -1665,8 +1575,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> ChangePassword(ChangePasswordModel model, string returnUrl)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         if (ModelState.IsValid)
         {
@@ -1710,8 +1620,8 @@ public partial class CustomerController : BasePublicController
 
     public virtual async Task<IActionResult> Avatar()
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         if (!_customerSettings.AllowCustomersToUploadAvatars)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1727,8 +1637,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> UploadAvatar(CustomerAvatarModel model, IFormFile uploadedFile)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         if (!_customerSettings.AllowCustomersToUploadAvatars)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1785,8 +1695,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> RemoveAvatar(CustomerAvatarModel model)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         if (!_customerSettings.AllowCustomersToUploadAvatars)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1805,8 +1715,8 @@ public partial class CustomerController : BasePublicController
 
     public virtual async Task<IActionResult> GdprTools()
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         if (!_gdprSettings.GdprEnabled)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1821,8 +1731,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> GdprToolsExport()
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         if (!_gdprSettings.GdprEnabled)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1843,8 +1753,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> GdprToolsDelete()
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         if (!_gdprSettings.GdprEnabled)
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1927,8 +1837,8 @@ public partial class CustomerController : BasePublicController
     public virtual async Task<IActionResult> MultiFactorAuthentication(MultiFactorAuthenticationModel model, IFormCollection form)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
-        if (!await _customerService.IsRegisteredAsync(customer))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync(customer) is { } challenge)
+            return challenge;
 
         if (!await _permissionService.AuthorizeAsync(StandardPermission.Security.ENABLE_MULTI_FACTOR_AUTHENTICATION))
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);
@@ -1987,8 +1897,8 @@ public partial class CustomerController : BasePublicController
 
     public virtual async Task<IActionResult> ConfigureMultiFactorAuthenticationProvider(string providerSysName)
     {
-        if (!await _customerService.IsRegisteredAsync(await _workContext.GetCurrentCustomerAsync()))
-            return Challenge();
+        if (await RequireRegisteredCustomerAsync() is { } challenge)
+            return challenge;
 
         if (!await _permissionService.AuthorizeAsync(StandardPermission.Security.ENABLE_MULTI_FACTOR_AUTHENTICATION))
             return RedirectToRoute(NopRouteNames.General.CUSTOMER_INFO);

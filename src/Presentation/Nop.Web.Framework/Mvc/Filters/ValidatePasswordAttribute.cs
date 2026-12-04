@@ -2,10 +2,12 @@
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Nop.Core;
+using Nop.Core.Domain.Customers;
 using Nop.Core.Http;
 using Nop.Data;
 using Nop.Services.Customers;
 using Nop.Services.Helpers;
+using Nop.Web.Framework.Mvc;
 
 namespace Nop.Web.Framework.Mvc.Filters;
 
@@ -34,6 +36,7 @@ public sealed class ValidatePasswordAttribute : TypeFilterAttribute
     {
         #region Fields
 
+        protected readonly CustomerStranglerSettings _customerStranglerSettings;
         protected readonly ICustomerService _customerService;
         protected readonly IWebHelper _webHelper;
         protected readonly IWorkContext _workContext;
@@ -42,10 +45,12 @@ public sealed class ValidatePasswordAttribute : TypeFilterAttribute
 
         #region Ctor
 
-        public ValidatePasswordFilter(ICustomerService customerService,
+        public ValidatePasswordFilter(CustomerStranglerSettings customerStranglerSettings,
+            ICustomerService customerService,
             IWebHelper webHelper,
             IWorkContext workContext)
         {
+            _customerStranglerSettings = customerStranglerSettings;
             _customerService = customerService;
             _webHelper = webHelper;
             _workContext = workContext;
@@ -82,9 +87,8 @@ public sealed class ValidatePasswordAttribute : TypeFilterAttribute
             if (string.IsNullOrEmpty(actionName) || string.IsNullOrEmpty(controllerName))
                 return;
 
-            //don't validate on the 'Change Password' page
-            if (controllerName.Equals("Customer", StringComparison.InvariantCultureIgnoreCase) &&
-                actionName.Equals("ChangePassword", StringComparison.InvariantCultureIgnoreCase))
+            //don't validate on the live 'Change Password' page (legacy or new controller, per slice switch)
+            if (CustomerSliceSwitch.IsLiveChangePasswordAction(controllerName, actionName, _customerStranglerSettings))
                 return;
 
             //check whether this filter has been overridden for the Action
