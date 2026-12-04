@@ -397,3 +397,30 @@ public class CustomerControllerAddressCharacterizationTests : CustomerAddressCha
         public Task<IActionResult> AddressEdit(CustomerAddressEditModel model, IFormCollection form) => _controller.AddressEdit(model, form);
     }
 }
+
+[TestFixture]
+public class CustomerAddressControllerCharacterizationTests : CustomerAddressCharacterizationTests
+{
+    protected override object CreateAddressController(IServiceProvider services)
+        => ActivatorUtilities.CreateInstance<CustomerAddressController>(services);
+
+    protected override ICustomerAddressActions Wrap(Controller controller)
+        => new CustomerAddressControllerActions((CustomerAddressController)controller);
+
+    private sealed class CustomerAddressControllerActions : ICustomerAddressActions
+    {
+        private readonly CustomerAddressController _controller;
+
+        public CustomerAddressControllerActions(CustomerAddressController controller)
+        {
+            _controller = controller;
+        }
+
+        public Task<IActionResult> Addresses() => _controller.Addresses();
+        public Task<IActionResult> AddressDelete(int addressId) => _controller.AddressDelete(addressId);
+        public Task<IActionResult> AddressAdd() => _controller.AddressAdd();
+        public Task<IActionResult> AddressAdd(CustomerAddressEditModel model, IFormCollection form) => _controller.AddressAdd(model, form);
+        public Task<IActionResult> AddressEdit(int addressId) => _controller.AddressEdit(addressId);
+        public Task<IActionResult> AddressEdit(CustomerAddressEditModel model, IFormCollection form) => _controller.AddressEdit(model, form);
+    }
+}

@@ -85,14 +85,15 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/customer/info",
             defaults: new { controller = "Customer", action = "Info" });
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.CUSTOMER_ADDRESSES,
-            pattern: $"{lang}/customer/addresses",
-            defaults: new { controller = "Customer", action = "Addresses" });
+        // Dual conventional routes: omitting controller from a single registration drops extra
+        // route values (addressId stays 0 and AddressEdit always redirects to the list).
+        // CustomerSliceConstraint still picks Customer vs CustomerAddress per request.
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.General.CUSTOMER_ADDRESSES,
+            $"{lang}/customer/addresses", "Addresses", "CustomerAddress");
 
         //customer address delete (AJAX)
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.CUSTOMER_ADDRESS_DELETE,
-            pattern: $"customer/addressdelete",
-            defaults: new { controller = "Customer", action = "AddressDelete" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Ajax.CUSTOMER_ADDRESS_DELETE,
+            "customer/addressdelete", "AddressDelete", "CustomerAddress");
 
         //remove external association (AJAX)
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Ajax.CUSTOMER_REMOVE_EXTERNAL_ASSOCIATION,
@@ -417,13 +418,11 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/customer/revalidateemail",
             defaults: new { controller = "Customer", action = "EmailRevalidation" });
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_ADDRESS_EDIT,
-            pattern: $"{lang}/customer/addressedit/{{addressId:min(0)}}",
-            defaults: new { controller = "Customer", action = "AddressEdit" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.CUSTOMER_ADDRESS_EDIT,
+            $"{lang}/customer/addressedit/{{addressId:min(0)}}", "AddressEdit", "CustomerAddress");
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_ADDRESS_ADD,
-            pattern: $"{lang}/customer/addressadd",
-            defaults: new { controller = "Customer", action = "AddressAdd" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.CUSTOMER_ADDRESS_ADD,
+            $"{lang}/customer/addressadd", "AddressAdd", "CustomerAddress");
 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_MULTI_FACTOR_AUTHENTICATION_PROVIDER_CONFIG,
             pattern: $"{lang}/customer/providerconfig",
@@ -688,6 +687,20 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         //fallback is intended to handle cases when no other endpoint has matched
         //we use it to invoke [CheckLanguageSeoCode] and give a chance to find a localized route
         endpointRouteBuilder.MapFallbackToController("FallbackRedirect", "Common");
+    }
+
+    /// <summary>
+    /// Register the named legacy route plus a parallel destination-controller route for one customer slice.
+    /// Both keep controller in defaults so extra tokens such as addressId bind; the slice constraint
+    /// selects which action runs without a RouteProvider restart.
+    /// </summary>
+    protected virtual void MapCustomerSliceRoute(IEndpointRouteBuilder endpointRouteBuilder,
+        string name, string pattern, string action, string newController)
+    {
+        endpointRouteBuilder.MapControllerRoute(name: name, pattern: pattern,
+            defaults: new { controller = "Customer", action });
+        endpointRouteBuilder.MapControllerRoute(name: $"{name}.{newController}", pattern: pattern,
+            defaults: new { controller = newController, action });
     }
 
     #endregion
