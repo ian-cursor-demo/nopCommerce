@@ -35,8 +35,10 @@ def run(r):
     r.fill(p.locator(a + "FirstName"), "Vera")
     r.fill(p.locator(a + "LastName"), "Fication")
     r.fill(p.locator(a + "Email"), email)
-    p.locator(a + "CountryId").select_option(label="United States of America")
-    # The country change reloads the state list over AJAX; selecting before it lands gets wiped.
+    # The US is preselected, so its states are already listed; the country change still reloads the list over AJAX
+    # and a state chosen before that response lands is wiped.
+    with p.expect_response(lambda resp: "/country/getstatesbycountryid" in resp.url.lower()):
+        p.locator(a + "CountryId").select_option(label="United States of America")
     p.wait_for_function(f"[...document.querySelectorAll('{a}StateProvinceId option')].some(o => o.text === 'New York')")
     p.locator(a + "StateProvinceId").select_option(label="New York")
     p.wait_for_timeout(300)

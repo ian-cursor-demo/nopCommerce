@@ -26,8 +26,8 @@ $S up proof       # build -> empty DB -> app -> install wizard in a browser -> w
 What `up <name>` does, in order (it fails loudly at the first broken step):
 
 1. `build`: `dotnet build src/NopCommerce.sln -c Release` then `dotnet publish Nop.Web` into
-   `~/.cache/nopverify/builds/<key>`. `<key>` is HEAD plus a hash of uncommitted/untracked changes under `src/`,
-   so an unchanged tree reuses the build and an edited tree rebuilds. The whole solution is built because plugins are
+   `~/.cache/nopverify/builds/<key>`. `<key>` is the git tree hash of `src/` plus a hash of uncommitted/untracked changes under `src/`,
+   so unchanged source reuses the build (even across commits outside `src/`) and an edited tree rebuilds. The whole solution is built because plugins are
    separate projects that write into `Nop.Web/Plugins`. First build takes ~1-2 min.
 2. `initdb` a fresh cluster in `<instance>/pgdata`, listening on `127.0.0.1:<pg port>` only; create role `nop`.
 3. Copy the app: hardlinks for the 3 GB of binaries, real copies of `App_Data/` and `wwwroot/` (the app writes there).

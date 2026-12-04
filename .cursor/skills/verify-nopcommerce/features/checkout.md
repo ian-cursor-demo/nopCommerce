@@ -45,8 +45,11 @@ guest email and product.
 
 ## Gotchas
 
-- Changing the country reloads the state list over AJAX; selecting a state before the reload lands is silently wiped
-  and Continue then does nothing visible. Wait for the "New York" option, select it, then assert it stuck.
+- The country is preselected as the United States, so "New York" is already in the state list on load. Selecting
+  the country still reloads the list over AJAX (`/country/getstatesbycountryid/`), and a state chosen before that
+  response lands is silently wiped; Continue then stays on the billing step. Wrap the country `select_option` in
+  `expect_response` for that URL, then select the state and assert it stuck. Waiting for the option to exist is not
+  enough: it passed in one run and failed on a fresh instance.
 - Use a unique email per run (the journey uses `guest-<epoch>@verify.local`) so DB lookups are unambiguous.
 - Sample data already contains 5 orders, so the first new order number is 6. Never hardcode it; read `.order-number`.
 - With sample data, Ground costs $0.00 and there is no tax for New York, so the order total equals the product price.

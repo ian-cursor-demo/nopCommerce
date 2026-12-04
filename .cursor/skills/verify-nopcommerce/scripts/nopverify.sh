@@ -73,10 +73,11 @@ for pid in filter(str.isdigit, os.listdir("/proc")):
 PY
 }
 
-# Identifies the working tree the build came from: HEAD + uncommitted and untracked changes under src/.
+# Identifies the source the build came from: the committed src/ tree + uncommitted and untracked changes under src/.
+# Commits that only touch files outside src/ (docs, skills, CI) keep the same key and reuse the build.
 tree_key() {
   local head dirty
-  head=$(git -C "$REPO" rev-parse --short=12 HEAD)
+  head="src-$(git -C "$REPO" rev-parse --short=12 HEAD:src)"
   dirty=$( {
       git -C "$REPO" diff HEAD -- src
       git -C "$REPO" ls-files --others --exclude-standard -z -- src | (cd "$REPO" && xargs -0 -r sha1sum)
