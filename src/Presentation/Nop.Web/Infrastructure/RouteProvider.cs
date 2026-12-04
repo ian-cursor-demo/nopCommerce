@@ -404,9 +404,8 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.CUSTOMER_CHANGE_PASSWORD,
             $"{lang}/customer/changepassword", "ChangePassword", "CustomerPassword");
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_AVATAR,
-            pattern: $"{lang}/customer/avatar",
-            defaults: new { controller = "Customer", action = "Avatar" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.CUSTOMER_AVATAR,
+            $"{lang}/customer/avatar", "Avatar", "CustomerAvatar");
 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.ACCOUNT_ACTIVATION,
             pattern: $"{lang}/customer/activation",
@@ -502,10 +501,9 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/customer/gdpr",
             defaults: new { controller = "Customer", action = "GdprTools" });
 
-        //customer check gift card balance 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.General.CHECK_GIFT_CARD_BALANCE,
-            pattern: $"{lang}/customer/checkgiftcardbalance",
-            defaults: new { controller = "Customer", action = "CheckGiftCardBalance" });
+        //customer check gift card balance
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.General.CHECK_GIFT_CARD_BALANCE,
+            $"{lang}/customer/checkgiftcardbalance", "CheckGiftCardBalance", "CustomerGiftCard");
 
         //customer multi-factor authentication settings 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.MULTI_FACTOR_AUTHENTICATION_SETTINGS,
