@@ -133,6 +133,8 @@ cmd_build() {
   (cd "$REPO/src/Presentation/Nop.Web" && dotnet publish Nop.Web.csproj -c Release -v q -clp:ErrorsOnly -o "$out.tmp") >&2 || die "dotnet publish failed"
   mkdir -p "$out.tmp/logs" "$out.tmp/bin"
   echo "$key" > "$out.tmp/.nopverify-build"
+  # Running instances hardlink their binaries, so deleting the old build does not affect them.
+  rm -rf "$out"
   mv "$out.tmp" "$out"
   log "build ready: $out"
   echo "$out"
@@ -198,6 +200,8 @@ BUILD_DIR=$build
 CREATED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 
+  # Whichever dotnet built the app (~/.dotnet or a system SDK) also runs it.
+  local dotnet_bin; dotnet_bin=$(command -v dotnet) || die "dotnet not found. Run: $0 setup"
   # The app stops itself after install and on admin "Restart application" (IHostApplicationLifetime.StopApplication),
   # so it runs under a restart loop. setsid makes the loop a process-group leader that `down` can kill as a unit.
   cat >"$dir/supervise.sh" <<EOF
@@ -206,7 +210,7 @@ cd "$dir/app"
 export ASPNETCORE_URLS=http://127.0.0.1:$app_port ASPNETCORE_ENVIRONMENT=Production DOTNET_CLI_TELEMETRY_OPTOUT=1
 while [[ ! -e "$dir/stop" ]]; do
   echo "[supervise] \$(date -u +%FT%TZ) starting Nop.Web" >>"$dir/logs/app.log"
-  "$HOME/.dotnet/dotnet" Nop.Web.dll >>"$dir/logs/app.log" 2>&1 && rc=0 || rc=\$?
+  "$dotnet_bin" Nop.Web.dll >>"$dir/logs/app.log" 2>&1 && rc=0 || rc=\$?
   echo "[supervise] \$(date -u +%FT%TZ) Nop.Web exited rc=\$rc" >>"$dir/logs/app.log"
   sleep 1
 done
