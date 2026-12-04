@@ -40,5 +40,7 @@ removing the line shows "Your Shopping Cart is empty!", header (0) and no rows f
 - Filling the quantity input does not submit; the `change` event does. `fill` alone leaves the old quantity.
 - The removal button sets a hidden checkbox and clicks the hidden `#updatecart`; it is a full form post, not AJAX.
 - The checkout button refuses to proceed (jQuery dialog `#terms-of-service-warning-box`) unless `#termsofservice` is checked.
-- Two 404s for page resources appear in the browser console on `/cart` with sample data; `summary.json` lists
-  every 4xx URL under `client_errors_4xx`. They do not fail a journey.
+- Pages with the order summary (cart, checkout) log two 404s: `Themes/DefaultClean/Content/images/vote-up.png` and
+  `vote-down.png`. `Themes/DefaultClean/Content/css/styles.css` (lines ~539/547) still references them, but the images
+  left the theme when forums moved to a plugin (commit d7628c0973, #7336). Pre-existing; 4xx never fails a journey, and
+  `summary.json` lists every 4xx URL under `client_errors_4xx` so new ones stand out.
