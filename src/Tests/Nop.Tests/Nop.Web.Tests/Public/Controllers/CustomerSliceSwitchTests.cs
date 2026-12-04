@@ -62,6 +62,20 @@ public class CustomerSliceSwitchTests : BaseNopTest
     }
 
     [Test]
+    public void AvatarAndGiftCardSwitchesSelectDestinationControllers()
+    {
+        var settings = new CustomerStranglerSettings
+        {
+            UseNewAvatarController = true,
+            UseNewGiftCardController = true
+        };
+
+        CustomerSliceSwitch.GetControllerName(CustomerSlice.Avatar, settings).Should().Be("CustomerAvatar");
+        CustomerSliceSwitch.GetControllerName(CustomerSlice.GiftCard, settings).Should().Be("CustomerGiftCard");
+        CustomerSliceSwitch.GetControllerName(CustomerSlice.ChangePassword, settings).Should().Be(CustomerSliceSwitch.LegacyControllerName);
+    }
+
+    [Test]
     public void ChangePasswordFilterExemptsOnlyTheLiveController()
     {
         var legacy = new CustomerStranglerSettings();

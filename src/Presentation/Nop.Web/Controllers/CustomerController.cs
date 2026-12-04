@@ -1622,6 +1622,7 @@ public partial class CustomerController : CustomerAccountControllerBase
 
     #region My account / Avatar
 
+    [CustomerSliceConstraint(CustomerSlice.Avatar, useNewController: false)]
     public virtual async Task<IActionResult> Avatar()
     {
         if (await RequireRegisteredCustomerAsync() is { } challenge)
@@ -1638,6 +1639,7 @@ public partial class CustomerController : CustomerAccountControllerBase
 
     [HttpPost, ActionName("Avatar")]
     [FormValueRequired("upload-avatar")]
+    [CustomerSliceConstraint(CustomerSlice.Avatar, useNewController: false)]
     public virtual async Task<IActionResult> UploadAvatar(CustomerAvatarModel model, IFormFile uploadedFile)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
@@ -1696,6 +1698,7 @@ public partial class CustomerController : CustomerAccountControllerBase
 
     [HttpPost, ActionName("Avatar")]
     [FormValueRequired("remove-avatar")]
+    [CustomerSliceConstraint(CustomerSlice.Avatar, useNewController: false)]
     public virtual async Task<IActionResult> RemoveAvatar(CustomerAvatarModel model)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
@@ -1781,6 +1784,7 @@ public partial class CustomerController : CustomerAccountControllerBase
     //check gift card balance page
     //available even when a store is closed
     [CheckAccessClosedStore(ignore: true)]
+    [CustomerSliceConstraint(CustomerSlice.GiftCard, useNewController: false)]
     public virtual async Task<IActionResult> CheckGiftCardBalance()
     {
         if (!_customerSettings.AllowCustomersToCheckGiftCardBalance)
@@ -1794,6 +1798,7 @@ public partial class CustomerController : CustomerAccountControllerBase
     [HttpPost, ActionName("CheckGiftCardBalance")]
     [FormValueRequired("checkbalancegiftcard")]
     [ValidateCaptcha]
+    [CustomerSliceConstraint(CustomerSlice.GiftCard, useNewController: false)]
     public virtual async Task<IActionResult> CheckBalance(CheckGiftCardBalanceModel model, bool captchaValid)
     {
         if (!_customerSettings.AllowCustomersToCheckGiftCardBalance)
