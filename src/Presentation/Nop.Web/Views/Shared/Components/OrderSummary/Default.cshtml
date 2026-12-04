@@ -165,12 +165,12 @@
                                     <span class="product-unit-price">@item.UnitPrice</span>
                                 </td>
                                 <td class="quantity">
-                                    <label class="td-title" for="itemquantity@(item.Id)">@T("ShoppingCart.Quantity"):</label>
+                                    <label class="td-title" for="@(Model.IsEditable ? $"itemquantity{item.Id}" : null)">@T("ShoppingCart.Quantity"):</label>
                                     @if (Model.IsEditable)
                                     {
                                         if (item.AllowedQuantities.Count > 0)
                                         {
-                                            <select name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" class="qty-dropdown">
+                                            <select name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" class="qty-dropdown" aria-label="@T("ShoppingCart.Quantity")">
                                                 @foreach (var qty in item.AllowedQuantities)
                                                 {
                                                     <option selected="@qty.Selected" value="@qty.Value">@qty.Value</option>
