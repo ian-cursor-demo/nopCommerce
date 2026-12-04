@@ -52,15 +52,35 @@ public class CatalogModelFactoryBaseTests : WebTest
 
         var queryString = _httpContextAccessor.HttpContext.Request.QueryString;
         _httpContextAccessor.HttpContext.Request.Method = HttpMethods.Get;
-        _httpContextAccessor.HttpContext.Request.QueryString = new QueryString("?q=t");
+        _httpContextAccessor.HttpContext.Request.QueryString = new QueryString("?q=");
 
         model = await _catalogModelFactory.PrepareSearchModelAsync(new SearchModel(), new CatalogProductsCommand());
+
+        _httpContextAccessor.HttpContext.Request.QueryString = queryString;
+
+        model.CatalogProductsModel.WarningMessage.Should().Be("Please enter some search keyword");
+        model.CatalogProductsModel.Products.Count.Should().Be(0);
+
+        _httpContextAccessor.HttpContext.Request.QueryString = new QueryString("?q=t");
+
+        model = await _catalogModelFactory.PrepareSearchModelAsync(new SearchModel { q = "t" }, new CatalogProductsCommand());
 
         _httpContextAccessor.HttpContext.Request.QueryString = queryString;
 
         model.CatalogProductsModel.WarningMessage.Should()
             .Be($"Search term minimum length is {_catalogSettings.ProductSearchTermMinimumLength} characters");
         model.CatalogProductsModel.Products.Count.Should().Be(0);
+
+        _httpContextAccessor.HttpContext.Request.QueryString = new QueryString("?q=volcano");
+
+        model = await _catalogModelFactory.PrepareSearchModelAsync(new SearchModel { q = "volcano" }, new CatalogProductsCommand());
+
+        _httpContextAccessor.HttpContext.Request.QueryString = queryString;
+
+        model.CatalogProductsModel.Products.Count.Should().Be(0);
+        model.CatalogProductsModel.NoResultMessage.Should().Be("No products were found that matched your criteria.");
+        model.CatalogProductsModel.NoResultHint.Should()
+            .Be("Check the spelling of your search keyword, or try fewer or more general terms.");
 
         _httpContextAccessor.HttpContext.Request.QueryString = new QueryString("?q=Lenovo");
 
