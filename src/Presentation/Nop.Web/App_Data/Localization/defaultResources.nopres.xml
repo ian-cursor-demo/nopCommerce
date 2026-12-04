@@ -19625,6 +19625,9 @@
   <LocaleResource Name="Search.Manufacturer">
     <Value>Manufacturer</Value>
   </LocaleResource>
+  <LocaleResource Name="Search.NoResultsHint">
+    <Value>Check the spelling of your search keyword, or try fewer or more general terms.</Value>
+  </LocaleResource>
   <LocaleResource Name="Search.SearchBox.AllCategories">
     <Value>All categories</Value>
   </LocaleResource>

@@ -1674,7 +1674,11 @@ public partial class CatalogModelFactory : ICatalogModelFactory
         {
             var currentStore = await _storeContext.GetCurrentStoreAsync();
 
-            if (searchTerms.Length < _catalogSettings.ProductSearchTermMinimumLength)
+            if (string.IsNullOrEmpty(searchTerms) && _catalogSettings.ProductSearchTermMinimumLength > 0)
+            {
+                model.WarningMessage = await _localizationService.GetResourceAsync("Search.EnterSearchTerms");
+            }
+            else if (searchTerms.Length < _catalogSettings.ProductSearchTermMinimumLength)
             {
                 model.WarningMessage =
                     string.Format(await _localizationService.GetResourceAsync("Search.SearchTermMinimumLengthIsNCharacters"),
@@ -1805,6 +1809,9 @@ public partial class CatalogModelFactory : ICatalogModelFactory
 
         var isFiltering = !string.IsNullOrEmpty(searchTerms);
         await PrepareCatalogProductsAsync(model, products, isFiltering);
+
+        if (!string.IsNullOrEmpty(model.NoResultMessage))
+            model.NoResultHint = await _localizationService.GetResourceAsync("Search.NoResultsHint");
 
         return model;
     }
