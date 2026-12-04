@@ -1525,6 +1525,7 @@ public partial class CustomerController : CustomerAccountControllerBase
 
     #region My account / Downloadable products
 
+    [CustomerSliceConstraint(CustomerSlice.DownloadableProducts, useNewController: false)]
     public virtual async Task<IActionResult> DownloadableProducts()
     {
         if (await RequireRegisteredCustomerAsync() is { } challenge)
@@ -1540,6 +1541,7 @@ public partial class CustomerController : CustomerAccountControllerBase
 
     //ignore SEO friendly URLs checks
     [CheckLanguageSeoCode(ignore: true)]
+    [CustomerSliceConstraint(CustomerSlice.DownloadableProducts, useNewController: false)]
     public virtual async Task<IActionResult> UserAgreement(Guid orderItemId)
     {
         var orderItem = await _orderService.GetOrderItemByGuidAsync(orderItemId);
@@ -1560,6 +1562,7 @@ public partial class CustomerController : CustomerAccountControllerBase
 
     #region My account / Change password
 
+    [CustomerSliceConstraint(CustomerSlice.ChangePassword, useNewController: false)]
     public virtual async Task<IActionResult> ChangePassword()
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
@@ -1572,6 +1575,7 @@ public partial class CustomerController : CustomerAccountControllerBase
     }
 
     [HttpPost]
+    [CustomerSliceConstraint(CustomerSlice.ChangePassword, useNewController: false)]
     public virtual async Task<IActionResult> ChangePassword(ChangePasswordModel model, string returnUrl)
     {
         var customer = await _workContext.GetCurrentCustomerAsync();

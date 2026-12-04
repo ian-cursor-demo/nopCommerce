@@ -48,6 +48,20 @@ public class CustomerSliceSwitchTests : BaseNopTest
     }
 
     [Test]
+    public void DownloadableAndPasswordSwitchesSelectDestinationControllers()
+    {
+        var settings = new CustomerStranglerSettings
+        {
+            UseNewDownloadableProductsController = true,
+            UseNewChangePasswordController = true
+        };
+
+        CustomerSliceSwitch.GetControllerName(CustomerSlice.DownloadableProducts, settings).Should().Be("CustomerDownload");
+        CustomerSliceSwitch.GetControllerName(CustomerSlice.ChangePassword, settings).Should().Be("CustomerPassword");
+        CustomerSliceSwitch.GetControllerName(CustomerSlice.Addresses, settings).Should().Be(CustomerSliceSwitch.LegacyControllerName);
+    }
+
+    [Test]
     public void ChangePasswordFilterExemptsOnlyTheLiveController()
     {
         var legacy = new CustomerStranglerSettings();

@@ -386,9 +386,8 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/returnrequest/history",
             defaults: new { controller = "ReturnRequest", action = "CustomerReturnRequests" });
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_DOWNLOADABLE_PRODUCTS,
-            pattern: $"{lang}/customer/downloadableproducts",
-            defaults: new { controller = "Customer", action = "DownloadableProducts" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.CUSTOMER_DOWNLOADABLE_PRODUCTS,
+            $"{lang}/customer/downloadableproducts", "DownloadableProducts", "CustomerDownload");
 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_BACK_IN_STOCK_SUBSCRIPTIONS,
             pattern: $"{lang}/backinstocksubscriptions/manage/{{pageNumber:int?}}",
@@ -402,9 +401,8 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"{lang}/rewardpoints/history/page/{{pageNumber:min(0)}}",
             defaults: new { controller = "Order", action = "CustomerRewardPoints" });
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_CHANGE_PASSWORD,
-            pattern: $"{lang}/customer/changepassword",
-            defaults: new { controller = "Customer", action = "ChangePassword" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.CUSTOMER_CHANGE_PASSWORD,
+            $"{lang}/customer/changepassword", "ChangePassword", "CustomerPassword");
 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.CUSTOMER_AVATAR,
             pattern: $"{lang}/customer/avatar",
@@ -477,9 +475,8 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
             pattern: $"download/getlicense/{{orderItemId:guid}}/",
             defaults: new { controller = "Download", action = "GetLicense" });
 
-        endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.DOWNLOAD_USER_AGREEMENT,
-            pattern: $"customer/useragreement/{{orderItemId:guid}}",
-            defaults: new { controller = "Customer", action = "UserAgreement" });
+        MapCustomerSliceRoute(endpointRouteBuilder, NopRouteNames.Standard.DOWNLOAD_USER_AGREEMENT,
+            "customer/useragreement/{orderItemId:guid}", "UserAgreement", "CustomerDownload");
 
         endpointRouteBuilder.MapControllerRoute(name: NopRouteNames.Standard.GET_ORDER_NOTE_FILE,
             pattern: $"download/ordernotefile/{{ordernoteid:min(0)}}",
