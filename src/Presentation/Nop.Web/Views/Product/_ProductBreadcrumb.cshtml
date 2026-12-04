@@ -16,24 +16,22 @@
         <ul>
             @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBreadcrumbBefore, additionalData = Model })
             <li>
-                <span>
-                    <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">
-                        <span>@T("Products.Breadcrumb.Top")</span>
-                    </a>
-                </span>
-                <span class="delimiter">@breadcrumbDelimiter</span>
-            </li>            
+                <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" title="@T("Products.Breadcrumb.Top")">
+                    <span>@T("Products.Breadcrumb.Top")</span>
+                </a>
+                <span class="delimiter" aria-hidden="true">@breadcrumbDelimiter</span>
+            </li>
             @foreach (var category in Model.CategoryBreadcrumb)
             {
                 <li>
-                    <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = category.SeName }))">
+                    <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = category.SeName }))" title="@category.Name">
                         <span>@category.Name</span>
                     </a>
-                    <span class="delimiter">@breadcrumbDelimiter</span>
+                    <span class="delimiter" aria-hidden="true">@breadcrumbDelimiter</span>
                 </li>
             }
             <li>
-                <strong class="current-item">@Model.ProductName</strong>
+                <strong class="current-item" aria-current="page">@Model.ProductName</strong>
                 <span id="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.ProductSeName }))"></span>
                 @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBreadcrumbAfter, additionalData = Model })
             </li>
