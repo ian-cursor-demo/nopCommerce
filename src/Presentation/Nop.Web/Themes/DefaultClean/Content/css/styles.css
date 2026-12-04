@@ -5623,6 +5623,11 @@ label, label + * {
   color: var(--error-red-color);
 }
 
+.search-results .no-result-hint {
+  margin: 10px 0 0;
+  color: var(--gray-color);
+}
+
 .sitemap-page .description {
   margin: 0 0 30px;
   text-align: center;

@@ -8,7 +8,8 @@ Shoppers type a term in the header search box or on the search page and get the 
 - `search-autocomplete` shows product suggestions under the header box while typing.
 - `search-match` lists matching products in the results grid, 6 per page by default.
 - `search-open-result` opens a result's product page.
-- `search-empty` shows "No products were found that matched your criteria." for a term with no matches.
+- `search-empty` shows "No products were found that matched your criteria." for a term with no matches, followed by the `Search.NoResultsHint` hint in `.no-result-hint`.
+- `search-blank` shows "Please enter some search keyword" (`Search.EnterSearchTerms`) in `.warning` when the search page is submitted with an empty term.
 - `search-too-short` shows "Search term minimum length is 3 characters" for shorter terms.
 - `search-advanced` adds category, manufacturer, price and description filters on the search page (checkbox `#advs`). Not scripted yet.
 
@@ -30,7 +31,7 @@ Steps:
 - **Autocomplete.** After filling `#small-searchterms`, wait for `.search-box .ui-autocomplete li`. Product suggestions appear, plus a last item linking to `/search?q=<term>`.
 - **Results match the database.** Read the names from `.search-results .product-grid .item-box .product-title a`. They must equal `select "Name" from "Product" where "Name" ilike '%laptop%' and "Published" and not "Deleted" and "VisibleIndividually"`.
 - **Open a result.** `run.click('.search-results .product-title a:text-is("Asus Laptop")')`. `.product-essential .product-name h1` reads "Asus Laptop", and the path equals the product's active `"UrlRecord"."Slug"`, here `/asus-laptop`.
-- **Empty state.** On `/search`, `run.fill('#q', 'volcano')` and `run.click('.search-button')`. `.search-results .no-result` shows "No products were found that matched your criteria." and there are no `.item-box` elements.
+- **Empty state.** On `/search`, `run.fill('#q', 'volcano')` and `run.click('.search-button')`. `.search-results .no-result` shows "No products were found that matched your criteria.", `.search-results .no-result-hint` shows "Check the spelling of your search keyword, or try fewer or more general terms.", and there are no `.item-box` elements.
 - **Too short.** `run.fill('#q', 'ab')` and `run.click('.search-button')`. `.search-results .warning` reads "Search term minimum length is 3 characters". The minimum is the `catalogsettings.productsearchtermminimumlength` setting.
 - **Proof.** `nopverify.sh drive $V/journeys/search.mjs [term]` does all of the above. It saves screenshots of the home page, the autocomplete, the results, the opened result, the empty state and the warning, and records the DB cross-check in `steps.md`.
 

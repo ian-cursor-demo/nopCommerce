@@ -26,6 +26,11 @@ public partial record CatalogProductsModel : BasePageableModel
     public string NoResultMessage { get; set; }
 
     /// <summary>
+    /// Gets or sets the hint displayed below the no result message
+    /// </summary>
+    public string NoResultHint { get; set; }
+
+    /// <summary>
     /// Gets or sets the price range filter model
     /// </summary>
     public PriceRangeFilterModel PriceRangeFilter { get; set; }
