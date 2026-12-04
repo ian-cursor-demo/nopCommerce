@@ -20208,7 +20208,7 @@
     <Value>Product is not published</Value>
   </LocaleResource>
   <LocaleResource Name="ShoppingCart.Quantity">
-    <Value>Qty.</Value>
+    <Value>Quantity</Value>
   </LocaleResource>
   <LocaleResource Name="ShoppingCart.QuantityExceedsStock">
     <Value>Your quantity exceeds stock on hand. The maximum quantity that can be added is {0}.</Value>
