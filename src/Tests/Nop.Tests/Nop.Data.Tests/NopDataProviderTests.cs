@@ -364,7 +364,7 @@ public class NopDataProviderTests : BaseNopTest
                 break;
             case DataProviderType.SqlServer:
                 connStr.Should()
-                    .Be(@"Data Source=127.0.0.1;Initial Catalog=test_db;Integrated Security=False;Persist Security Info=False;User ID=test;Password=passwd;Trust Server Certificate=True");
+                    .Be(@"Data Source=127.0.0.1;Initial Catalog=test_db;Integrated Security=False;Persist Security Info=False;User ID=test;Password=passwd;Trust Server Certificate=False");
                 break;
             case DataProviderType.MySql:
                 connStr.Should()

@@ -169,8 +169,7 @@ public partial class SmtpBuilder : ISmtpBuilder
     /// <returns>A System.Boolean value that determines whether the specified certificate is accepted for authentication</returns>
     public virtual bool ValidateServerCertificate(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors)
     {
-        //By default, server certificate verification is disabled.
-        return true;
+        return sslPolicyErrors == SslPolicyErrors.None;
     }
 
     #endregion

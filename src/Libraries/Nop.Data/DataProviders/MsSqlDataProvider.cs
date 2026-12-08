@@ -294,7 +294,7 @@ public partial class MsSqlNopDataProvider : BaseDataProvider, INopDataProvider
             InitialCatalog = nopConnectionString.DatabaseName,
             PersistSecurityInfo = false,
             IntegratedSecurity = nopConnectionString.IntegratedSecurity,
-            TrustServerCertificate = true
+            TrustServerCertificate = false
         };
 
         if (!nopConnectionString.IntegratedSecurity)
