@@ -892,8 +892,19 @@ public class ZettleService
             var keyBytes = Encoding.UTF8.GetBytes(_zettleSettings.WebhookKey);
             using var cryptographer = new HMACSHA256(keyBytes);
             var hashBytes = cryptographer.ComputeHash(messageBytes);
-            var encryptedString = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
-            if (!signatures.Any(signature => signature.Equals(encryptedString, StringComparison.InvariantCultureIgnoreCase)))
+            var isValidSignature = signatures.Any(signature =>
+            {
+                try
+                {
+                    return !string.IsNullOrEmpty(signature)
+                        && CryptographicOperations.FixedTimeEquals(Convert.FromHexString(signature), hashBytes);
+                }
+                catch (FormatException)
+                {
+                    return false;
+                }
+            });
+            if (!isValidSignature)
                 throw new NopException("Webhook request isn't valid");
 
             switch (message.EventName)

@@ -79,9 +79,9 @@ public class FacebookDataDeletionController : Controller
             var dataBuffer = Convert.FromBase64String(dataRaw);
             var json = Encoding.UTF8.GetString(dataBuffer);
             var appSecretBytes = Encoding.UTF8.GetBytes(_facebookExternalAuthSettings.ClientSecret);
-            HMAC hmac = new HMACSHA256(appSecretBytes);
+            using var hmac = new HMACSHA256(appSecretBytes);
             var expectedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(split[1]));
-            if (!expectedHash.SequenceEqual(signature))
+            if (!CryptographicOperations.FixedTimeEquals(expectedHash, signature))
                 throw new NopException("Hash validation failed");
 
             var fbUser = JsonConvert.DeserializeObject<FacebookUserDTO>(json);

@@ -109,7 +109,7 @@ public abstract partial class CacheKeyService : ICacheKeyService
     /// <summary>
     /// Gets an algorithm used to create the hash value of identifiers need to cache
     /// </summary>
-    protected string HashAlgorithm => "SHA1";
+    protected string HashAlgorithm => "SHA512";
 
     #endregion
 }

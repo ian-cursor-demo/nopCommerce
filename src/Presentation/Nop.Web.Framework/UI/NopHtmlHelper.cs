@@ -90,7 +90,7 @@ public partial class NopHtmlHelper : INopHtmlHelper
         ArgumentNullException.ThrowIfNull(keys?.Length > 0 ? keys : null, nameof(keys));
 
         var hashInput = string.Join(',', keys);
-        var input = MD5.HashData(Encoding.Unicode.GetBytes(hashInput));
+        var input = SHA384.HashData(Encoding.Unicode.GetBytes(hashInput));
 
         var key = string.Concat(WebEncoders.Base64UrlEncode(input));
 
